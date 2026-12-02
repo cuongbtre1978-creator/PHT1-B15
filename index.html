@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thí nghiệm ảo: kẽm trong dung dịch CuSO₄</title>
+<style>
+:root{--navy:#12304f;--orange:#c8782a;--ink:#1b2b3c;--muted:#5d6f84;--bg:#d9e0ea;--g:#00a86b}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;font-family:Calibri,"Segoe UI",Roboto,Arial,sans-serif}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:center;color:var(--ink);overflow:hidden;
+ background:radial-gradient(circle at 96% 92%,#ffcc80 0,transparent 33%),radial-gradient(circle at 3% 96%,#80cbc4 0,transparent 32%),linear-gradient(150deg,#fff8e1 0%,#e0f2f1 52%,#e8eaf6 100%)}
+#band{position:absolute;left:0;top:0;width:1280px;height:104px;background:linear-gradient(95deg,#f57c00 0%,#26a69a 55%,#3949ab 100%)}
+#band i{position:absolute;border-radius:50%;background:rgba(255,255,255,.16)}
+sup,sub{font-size:.6em;line-height:0}
+.lab{position:absolute;left:60px;top:22px;font-size:15px;font-weight:700;letter-spacing:.06em;color:#fff6b8}
+h1{position:absolute;left:60px;top:46px;width:740px;margin:0;font:700 34px Cambria,Georgia,serif;color:#fff;white-space:nowrap}
+.card{position:absolute;top:120px;height:558px;background:rgba(255,255,255,.94);border-radius:16px;padding:12px 18px;box-shadow:0 6px 18px rgba(18,48,79,.18)}
+#exp{left:60px;width:620px}#ws{left:700px;width:520px}
+.card h2{margin:0 0 6px;font:700 19px Cambria,Georgia,serif;color:var(--navy)}
+canvas#bc{display:block;width:100%;height:auto;border-radius:12px;background:linear-gradient(#f8fbff,#e9f1f8)}
+.btns{display:flex;gap:8px;margin-top:6px;align-items:center}
+button{font:700 15px Calibri,"Segoe UI",Arial,sans-serif;border:0;border-radius:8px;padding:8px 13px;cursor:pointer;background:var(--navy);color:#fff}
+button.alt{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+button.or{background:var(--orange)}button.sm{padding:4px 10px;font-size:13px}
+button.on{background:#f57c00;border-color:#f57c00;color:#fff}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.bar{height:10px;background:#e3eaf2;border-radius:6px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#26a69a,#f57c00)}
+#tt{margin-top:6px;font-weight:700;color:var(--navy);font-size:16px}
+#hint{font-size:13.5px;color:var(--muted);margin-top:3px;line-height:1.35}
+#tm{position:absolute;right:60px;top:10px;width:400px;height:84px;display:flex;align-items:center;gap:10px}
+#clock{font:700 46px Cambria,Georgia,serif;color:var(--navy);width:140px;text-align:center;font-variant-numeric:tabular-nums;background:#fff;border-radius:12px;padding:6px 0}
+#clock.end{background:#c0392b;color:#fff;animation:fl .5s 6}
+@keyframes fl{50%{opacity:.4}}
+#tm .btns{margin:0;flex-wrap:wrap;flex:1}#tm button{padding:7px 10px;font-size:14px}
+label{display:block;font-weight:700;font-size:15px;color:var(--navy);margin:6px 0 3px;line-height:1.25}
+.area{display:block;min-height:58px;font:17px/1.4 Calibri,"Segoe UI",Arial,sans-serif;color:var(--ink);border:2px dashed #8fa3bd;background:#fff;border-radius:8px;padding:6px 10px;white-space:pre-wrap;outline:none;cursor:text}
+.area:empty::before{content:attr(data-ph);color:#9aa9bd}.area:focus{border:2px solid var(--orange)}
+#ans{display:none;margin-top:6px;background:#fff;border-left:4px solid var(--orange);padding:6px 12px;font-size:14.5px;line-height:1.4;border-radius:6px}
+#ans.on{display:block}
+.ft{position:absolute;left:60px;bottom:10px;font-size:13px;color:#4a5a6e}
+#wh{display:none;position:absolute;inset:0;background:rgba(18,48,79,.88);z-index:9;align-items:center;justify-content:center;flex-direction:column;gap:12px;color:#fff}
+#wh.on{display:flex}#res{font:700 38px Cambria,Georgia,serif;min-height:52px}
+
+/* Đáp án hiện giữa màn hình */
+#ans{position:absolute!important;left:50%;top:50%;transform:translate(-50%,-50%);width:960px;max-height:620px;overflow:auto;margin:0!important;padding:30px 38px 26px!important;font-size:24px!important;line-height:1.55!important;z-index:30;border-left:10px solid #c8782a!important;border-radius:18px!important;box-shadow:0 0 0 3000px rgba(18,48,79,.62),0 20px 60px rgba(0,0,0,.4);background:#fff}
+#ans::before{content:"ĐÁP ÁN";display:block;font:700 18px Cambria,Georgia,serif;letter-spacing:.14em;color:#c8782a;margin-bottom:10px}
+#ansx{position:absolute;top:12px;right:16px;padding:6px 14px;font-size:15px}
+#fsb{position:absolute;right:20px;bottom:8px;padding:4px 10px;font-size:14px}
+#wh{display:none;position:absolute;inset:0;background:rgba(18,48,79,.88);z-index:9;align-items:center;justify-content:center;flex-direction:column;gap:12px;color:#fff}
+#wh.on{display:flex}#res{font:700 38px Cambria,Georgia,serif;min-height:52px}
+#fs{position:fixed;inset:0;z-index:50;background:linear-gradient(135deg,#12304f 0%,#26a69a 55%,#f57c00 100%);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;color:#fff;text-align:center;padding:20px}
+#fs h2{margin:0;font:700 clamp(30px,5vw,56px) Cambria,Georgia,serif}
+#fs p{margin:0;font-size:clamp(16px,2vw,22px);color:#fff1dc}
+#fs button.go{font-size:clamp(18px,2.4vw,28px);padding:16px 34px;border-radius:14px;background:#ffd54a;color:#12304f;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+#fs a{color:#fff;text-decoration:underline;cursor:pointer;font-size:15px}
+
+/* Responsive: điện thoại, máy tính bảng và màn hình nhỏ */
+button,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#fsno{display:inline-block;padding:12px;min-height:44px} 
+#ans sup,#ans sub{font-size:.7em}
+@media (max-width: 900px), (max-height: 500px) and (pointer: coarse){
+ html,body{height:auto;min-height:100%;overflow:auto;overscroll-behavior-y:auto;-webkit-text-size-adjust:100%}
+ #stage{position:relative;left:auto;top:auto;width:100%;height:auto;min-height:100vh;transform:none!important;overflow:visible;padding:16px 12px 24px;display:flex;flex-direction:column;gap:14px}
+ #band{width:100%;height:180px;overflow:hidden;pointer-events:none}
+ .lab,h1,#tm,.card,.ft,#fsb{position:relative;left:auto;right:auto;top:auto;bottom:auto;width:auto;height:auto}
+ .lab{font-size:13px;margin:2px 4px 0}h1{font-size:clamp(23px,4.8vw,34px);white-space:normal;margin:0 4px 6px;line-height:1.2}
+ #tm{background:#fff;border-radius:14px;padding:10px;flex-wrap:wrap;gap:10px}#clock{font-size:36px;width:112px;flex:none}#tm .btns{flex:1 1 180px}#tm button{font-size:14px;padding:9px 10px}
+ #exp,#ws{left:auto;width:100%;height:auto;padding:14px 12px;min-width:0} .card h2{font-size:21px}
+ .btns{flex-wrap:wrap;gap:8px}button,button.sm,#fsb{min-height:44px;font-size:15px;padding:9px 12px}#rst{margin-left:0!important}
+ #tt{font-size:16px;line-height:1.4}#hint{font-size:15px}label{font-size:16px;margin-top:12px;line-height:1.4}
+ .area{font-size:17px;min-height:80px;overflow-wrap:anywhere;scroll-margin:20px;line-height:1.5}#ws>div:first-child{flex-wrap:wrap}
+ #ans{position:fixed!important;top:50%;left:50%;width:calc(100% - 28px);max-width:700px;max-height:85vh;max-height:85dvh;padding:22px 16px!important;font-size:18px!important;line-height:1.55!important;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+ #ansx{position:static;display:block;margin:16px 0 0 auto;font-size:15px}
+ #wh{position:fixed;inset:0;overflow:auto;padding:14px;gap:8px;z-index:40}#wc{width:min(85vw,52vh,380px);height:auto;max-width:100%}#res{font-size:clamp(22px,5vw,34px);min-height:36px;text-align:center}
+ #fs{overflow:auto;padding:22px;justify-content:center}#fs h2{font-size:clamp(26px,6vw,40px)}#fs p{font-size:16px}#fs button.go{font-size:19px;padding:14px 18px} .ft{font-size:12px;line-height:1.4}
+ #fsb{align-self:flex-end}
+}
+
+</style>
+</head>
+<body>
+<div id="fs">
+  <p>HÓA HỌC 12 · BÀI 15 · HOẠT ĐỘNG 1 · CẶP OXI HÓA – KHỬ</p>
+  <h2>Thí nghiệm ảo: kẽm trong dung dịch CuSO₄</h2>
+  <button class="go" id="fsgo">⛶ VÀO TOÀN MÀN HÌNH</button>
+  <p>Bấm nút này hoặc nhấn phím Enter để bắt đầu</p>
+  <button id="fsno" class="alt">Tiếp tục không toàn màn hình</button>
+</div>
+<div id="stage">
+  <div id="band"><i style="left:640px;top:-60px;width:150px;height:150px"></i><i style="left:520px;top:50px;width:90px;height:90px"></i><i style="left:1100px;top:-40px;width:120px;height:120px"></i></div>
+  <div class="lab">HOẠT ĐỘNG 1 · CẶP OXI HÓA – KHỬ</div>
+  <h1>Thí nghiệm ảo: kẽm trong dung dịch CuSO₄</h1>
+
+  <div id="tm">
+    <div id="clock" role="timer">02:00</div>
+    <div class="btns">
+      <button id="go" class="or">Bắt đầu 120 giây</button>
+      <button id="rs" class="alt">Đặt lại</button>
+      <button id="wb" class="alt" style="flex-basis:100%">Quay chọn nhóm phát biểu</button>
+    </div>
+  </div>
+
+  <section class="card" id="exp">
+    <h2>Em làm thí nghiệm</h2>
+    <canvas id="bc" width="560" height="330" aria-label="Cốc dung dịch CuSO4, thanh kẽm và hình phóng to bề mặt thanh kẽm"></canvas>
+    <div class="btns">
+      <button id="dip" class="or">Nhúng thanh Zn</button>
+      <button id="lift" class="alt" disabled>Nhấc thanh Zn ra</button>
+      <button id="fast" class="alt sm">Tua nhanh</button>
+      <button id="rst" class="alt" style="margin-left:auto">Làm lại</button>
+    </div>
+    <div id="tt">Thời gian phản ứng (mô phỏng): 0 phút</div>
+    <div class="bar" aria-hidden="true"><i id="pb"></i></div>
+    <div id="hint">Nhúng thanh Zn, chờ một lúc rồi nhấc ra; quan sát thanh kẽm, màu dung dịch và vùng phóng to.</div>
+  </section>
+
+  <section class="card" id="ws">
+    <div style="display:flex;align-items:center;gap:10px"><h2 style="margin:0">Phiếu học tập</h2>
+      <span style="font-size:13px;color:var(--muted)">Gõ Zn2+ tự thành Zn²⁺; gõ -&gt; thành →</span></div>
+    <label>Quan sát: hiện tượng trên thanh kẽm và màu của dung dịch sau một thời gian</label>
+    <div class="area" data-ph="Em ghi điều quan sát được…"></div>
+    <label>1. Viết phương trình hóa học dạng ion rút gọn của phản ứng oxi hóa – khử xảy ra</label>
+    <div class="area" data-ph="Em viết phương trình…"></div>
+    <label>2. Viết quá trình oxi hóa nguyên tử Zn và quá trình khử ion Cu²⁺. Chỉ ra dạng oxi hóa, dạng khử trong mỗi quá trình</label>
+    <div class="area" data-ph="Em viết hai quá trình…" style="min-height:76px"></div>
+    <label>3. Biểu diễn dạng oxi hóa và dạng khử của mỗi nguyên tố: dạng oxi hóa/dạng khử</label>
+    <div class="area" data-ph="Ví dụ: …/…"></div>
+    <div class="btns" style="margin-top:8px"><button id="sa" class="alt">Xem đáp án (giáo viên)</button></div>
+    <div id="ans">
+      <b>Quan sát:</b> có lớp đồng màu đỏ bám vào thanh kẽm; màu xanh của dung dịch nhạt dần.<br>
+      <b>1.</b> Zn + Cu<sup>2+</sup> → Zn<sup>2+</sup> + Cu<br>
+      <b>2.</b> Oxi hóa: Zn → Zn<sup>2+</sup> + 2e (dạng khử: Zn; dạng oxi hóa: Zn<sup>2+</sup>). Khử: Cu<sup>2+</sup> + 2e → Cu (dạng oxi hóa: Cu<sup>2+</sup>; dạng khử: Cu).<br>
+      <b>3.</b> Zn<sup>2+</sup>/Zn và Cu<sup>2+</sup>/Cu
+    </div>
+  </section>
+  <button id="fsb" class="alt sm" title="Bật/tắt toàn màn hình">⛶ Toàn màn hình</button>
+  <div class="ft">Bài 15. Thế điện cực và nguồn điện hóa học · Hóa học 12 · Bản 28/11/2026</div>
+
+  <div id="wh" role="dialog" aria-label="Vòng quay chọn nhóm">
+    <canvas id="wc" width="380" height="380"></canvas><div id="res"></div>
+    <div class="btns"><button id="spin" class="or">Quay</button><button id="cl" class="alt">Đóng</button></div>
+  </div>
+</div>
+
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+function fit(){var mobile=matchMedia('(max-width: 900px), (max-height: 500px) and (pointer: coarse)').matches;var s=Math.min(innerWidth/1280,innerHeight/720);$('stage').style.transform=mobile?'none':'translate(-50%,-50%) scale('+s+')'}
+addEventListener('resize',fit);fit();
+
+/* ---- Toàn màn hình (trình duyệt chỉ cho phép sau một cú bấm) ---- */
+function isFS(){return document.fullscreenElement||document.webkitFullscreenElement}
+function enterFS(){var d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen||d.msRequestFullscreen;
+  try{var r=f&&f.call(d);if(r&&r.catch)r.catch(function(){})}catch(e){}}
+function exitFS(){var f=document.exitFullscreen||document.webkitExitFullscreen;try{f&&f.call(document)}catch(e){}}
+$('fsgo').onclick=function(){enterFS();$('fs').style.display='none'};
+$('fsno').onclick=function(){$('fs').style.display='none'};
+addEventListener('keydown',function(e){if($('fs').style.display!=='none'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();enterFS();$('fs').style.display='none'}});
+$('fsb').onclick=function(){isFS()?exitFS():enterFS()};
+document.addEventListener('fullscreenchange',fit);document.addEventListener('webkitfullscreenchange',fit);
+if(!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen||document.documentElement.msRequestFullscreen)){ $('fsgo').textContent='BẮT ĐẦU THÍ NGHIỆM'; $('fsb').style.display='none'; }
+if(matchMedia('(pointer: coarse)').matches){$('fsgo').textContent='BẮT ĐẦU THÍ NGHIỆM';$('fsgo').onclick=function(){$('fs').style.display='none'};}
+
+/* ---- Phiếu học tập ---- */
+function sup(t){return '<sup>'+t.replace(/-/g,'−')+'</sup>'}
+function render0(raw){
+  var s=raw.replace(/<=+>|<-+>|⇋/g,'⇌').replace(/-{1,3}>|=+>/g,'→').replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  return s.replace(/\^([A-Za-z0-9+\-−]+)|_([A-Za-z0-9]+)|([A-Za-zÀ-ỹ\)\]])(\d*[+\-−](?![A-Za-z0-9])|\d+)/g,function(m,a,b,c,d){
+    if(a)return sup(a);if(b)return '<sub>'+b+'</sub>';
+    return c+(/[+\-−]$/.test(d)?sup(d):'<sub>'+d+'</sub>')});
+}
+[].slice.call(document.querySelectorAll('.area')).forEach(function(c){
+  c.contentEditable='true';c.spellcheck=false;c.dataset.raw='';c.setAttribute('role','textbox');c.setAttribute('aria-multiline','true');c.setAttribute('aria-label',c.previousElementSibling.textContent);c.setAttribute('autocapitalize','off');c.setAttribute('autocorrect','off');
+  c.addEventListener('focus',function(){c.textContent=c.dataset.raw});
+  c.addEventListener('blur',function(){c.dataset.raw=c.innerText.trim();c.innerHTML=render(c.dataset.raw)});
+  c.addEventListener('paste',function(e){if(!e.clipboardData)return;e.preventDefault();var t=e.clipboardData.getData('text/plain');if(!document.execCommand('insertText',false,t)){var sel=window.getSelection();if(sel.rangeCount){var r=sel.getRangeAt(0);r.deleteContents();var n=document.createTextNode(t);r.insertNode(n);r.setStartAfter(n);r.collapse(true);sel.removeAllRanges();sel.addRange(r)}}});
+});
+$('sa').onclick=function(){var a=$('ans');a.classList.toggle('on');this.textContent=a.classList.contains('on')?'Ẩn đáp án':'Xem đáp án (giáo viên)'};
+
+/* ---- Thí nghiệm ---- */
+var cv=$('bc'),g=cv.getContext('2d');
+var ro=-130,rt=-130,p=0,SPD=1.5,fast=false,blobs=[],flakes=[],sed=[],tl=0;
+function rnd(a,b){return a+Math.random()*(b-a)}
+function lerp(a,b,t){return a+(b-a)*t}
+var CC=['#b4562c','#a2402a','#c96a3a','#8a3320','#d27a45'];
+for(var i=0;i<620;i++)blobs.push({x:rnd(-1,1),y:Math.random(),r:rnd(1.1,2.6),thr:Math.pow(Math.random(),1.25)*.88,c:CC[Math.floor(Math.random()*5)]});
+/* mô phỏng hạt */
+var NS=8,SY=[],site,zi,ci,so,lv,ar,fx,ox,rd;
+for(i=0;i<NS;i++)SY.push(92+i*22);
+function box(n,x0,x1,y0,y1){var a=[];for(var k=0;k<n;k++)a.push({x:rnd(x0,x1),y:rnd(y0,y1),vx:rnd(-18,18),vy:rnd(-18,18)});return a}
+function resetAll(){p=0;rt=-130;flakes=[];sed=[];site=[];for(var k=0;k<NS;k++)site.push('zn');zi=[];ci=box(9,432,528,92,258);so=box(8,430,530,90,260);lv=[];ar=[];fx=[];ox=0;rd=0;
+  $('dip').disabled=false;$('lift').disabled=true}
+resetAll();
+function roam(o,dt){o.x+=o.vx*dt;o.y+=o.vy*dt;if(o.x<432){o.x=432;o.vx=Math.abs(o.vx)}if(o.x>528){o.x=528;o.vx=-Math.abs(o.vx)}
+  if(o.y<90){o.y=90;o.vy=Math.abs(o.vy)}if(o.y>260){o.y=260;o.vy=-Math.abs(o.vy)}if(Math.random()<dt*2){var a=rnd(0,6.28);o.vx=Math.cos(a)*22;o.vy=Math.sin(a)*22}}
+$('dip').onclick=function(){rt=0;this.disabled=true;$('lift').disabled=false;$('hint').textContent='Thanh Zn đang ở trong dung dịch… hãy quan sát lớp màu đỏ xuất hiện.'};
+$('lift').onclick=function(){rt=-130;this.disabled=true;$('dip').disabled=false;$('hint').textContent=p>0?'Đã nhấc thanh Zn ra: quan sát thanh kẽm rồi ghi vào phiếu học tập.':'Chưa đủ lâu, hãy nhúng lại.'};
+$('fast').onclick=function(){fast=!fast;SPD=fast?5:1.5;this.className='sm '+(fast?'on':'alt')};
+$('rst').onclick=function(){resetAll();$('hint').textContent='Đã thay thanh Zn mới và dung dịch mới.'};
+
+function txt(t,x,y,col,sz,al,b){g.fillStyle=col;g.font=(b===false?'':'700 ')+sz+'px Calibri,Arial,sans-serif';g.textAlign=al||'left';g.fillText(t,x,y)}
+function ion(o,r,col,lab,ch){g.beginPath();g.arc(o.x,o.y,r,0,7);g.fillStyle=col;g.fill();g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=1;g.stroke();
+  g.font='700 11px Calibri,Arial,sans-serif';g.textAlign='center';g.fillStyle='#fff';g.fillText(lab,o.x-3,o.y+4);g.font='700 8px Calibri,Arial,sans-serif';g.textAlign='left';g.fillText(ch,o.x+4,o.y-3)}
+function atom(x,y,col){var gr=g.createRadialGradient(x-3,y-3,1,x,y,12);gr.addColorStop(0,'#fff');gr.addColorStop(.25,col);gr.addColorStop(1,'rgba(0,0,0,.35)');g.beginPath();g.arc(x,y,11,0,7);g.fillStyle=col;g.fill();g.fillStyle=gr;g.globalAlpha=.55;g.fill();g.globalAlpha=1}
+function beakerPath(){g.beginPath();g.moveTo(40,70);g.lineTo(40,272);g.quadraticCurveTo(40,290,58,290);g.lineTo(302,290);g.quadraticCurveTo(320,290,320,272);g.lineTo(320,70)}
+function frame(t){
+  var dt=Math.min(.05,(t-tl)/1000||0);tl=t;requestAnimationFrame(frame);
+  ro+=(rt-ro)*Math.min(1,dt*2.2);var inl=rt===0&&Math.abs(ro)<3,i,k;
+  if(inl&&p<1)p=Math.min(1,p+dt*SPD/30);
+  g.clearRect(0,0,560,330);
+  g.fillStyle='rgba(0,0,0,.12)';g.beginPath();g.ellipse(180,296,150,8,0,0,7);g.fill();
+  var q=p*.8,R=Math.round(lerp(58,198,q)),G=Math.round(lerp(148,228,q)),B=Math.round(lerp(226,246,q));
+  /* dung dịch */
+  g.save();beakerPath();g.lineTo(320,150);g.lineTo(40,150);g.closePath();g.clip();
+  var lg=g.createLinearGradient(0,150,0,290);lg.addColorStop(0,'rgba('+Math.min(255,R+25)+','+Math.min(255,G+20)+','+Math.min(255,B+10)+',.88)');lg.addColorStop(1,'rgb('+Math.round(R*.88)+','+Math.round(G*.9)+','+Math.round(B*.95)+')');
+  g.fillStyle=lg;g.fillRect(40,150,280,140);
+  /* cặn Cu dưới đáy */
+  for(i=0;i<sed.length;i++){g.fillStyle=CC[i%5];g.beginPath();g.arc(sed[i],284-(i%3)*2,2.6,0,7);g.fill()}
+  /* thanh Zn */
+  var top=40+ro,bot=top+215,rg=g.createLinearGradient(160,0,200,0);rg.addColorStop(0,'#aab4bf');rg.addColorStop(.35,'#d9dfe5');rg.addColorStop(.7,'#9aa6b2');rg.addColorStop(1,'#7f8c99');
+  g.restore();
+  g.save();g.beginPath();g.rect(0,0,560,330);g.clip();
+  g.fillStyle=rg;g.fillRect(160,top,40,215);g.fillStyle='#26282b';g.fillRect(168,top-24,24,24);
+  /* lớp đồng bám */
+  var w=20+p*3.5;g.save();g.beginPath();g.rect(0,150+ro-6,560,125);g.clip();
+  if(p>0){g.globalAlpha=Math.pow(Math.max(0,(p-.2)/.8),1.3)*.92;var cg=g.createLinearGradient(160,0,200,0);cg.addColorStop(0,'#8a3320');cg.addColorStop(.5,'#c0623a');cg.addColorStop(1,'#8a3320');g.fillStyle=cg;g.fillRect(180-w,150+ro,2*w,106);g.globalAlpha=1}
+  for(i=0;i<blobs.length;i++){var b=blobs[i];if(p>b.thr){g.fillStyle=b.c;g.beginPath();g.arc(180+b.x*w,150+ro+b.y*106,b.r,0,7);g.fill()}}
+  g.restore();g.restore();
+  /* nước phủ lên phần thanh ngập */
+  g.save();g.beginPath();g.rect(40,150,280,138);g.clip();g.fillStyle='rgba('+R+','+G+','+B+',.30)';g.fillRect(150,150,60,140);g.restore();
+  /* mảnh Cu rơi */
+  if(inl&&p>.12&&Math.random()<dt*p*5)flakes.push({x:rnd(160,200),y:rnd(165,250),vy:rnd(14,26),s:Math.random()*6});
+  for(i=flakes.length-1;i>=0;i--){var f=flakes[i];f.y+=f.vy*dt;f.s+=dt*3;f.x+=Math.sin(f.s)*.3;g.fillStyle='#a2402a';g.fillRect(f.x,f.y,2.6,2.2);if(f.y>282){flakes.splice(i,1);if(sed.length<90)sed.push(f.x+rnd(-30,30))}}
+  /* mặt thoáng + thành cốc */
+  g.fillStyle='rgba(255,255,255,.3)';g.beginPath();g.ellipse(180,150,140,5,0,0,7);g.fill();
+  g.strokeStyle='rgba(30,60,90,.9)';g.lineWidth=4;g.lineJoin='round';beakerPath();g.stroke();g.lineWidth=3;g.beginPath();g.moveTo(34,70);g.lineTo(48,70);g.moveTo(312,70);g.lineTo(326,70);g.stroke();
+  g.fillStyle='rgba(255,255,255,.38)';g.fillRect(50,90,7,180);g.fillStyle='rgba(255,255,255,.2)';g.fillRect(300,100,5,160);
+  txt('Thanh Zn',222,44,'#12304f',13);txt('Dung dịch CuSO₄ 1 M',180,322,'#12304f',14,'center');
+  /* kính lúp */
+  var MX=440,MY=175,MR=100;
+  g.strokeStyle='rgba(18,48,79,.5)';g.lineWidth=1.5;g.setLineDash([4,3]);g.beginPath();g.moveTo(198,205+ro*0);g.lineTo(MX-MR+6,MY+10);g.stroke();g.setLineDash([]);
+  g.beginPath();g.arc(180,215,13,0,7);g.strokeStyle='#12304f';g.lineWidth=2;g.stroke();
+  g.save();g.beginPath();g.arc(MX,MY,MR,0,7);g.clip();
+  g.fillStyle='rgba('+R+','+G+','+B+',.55)';g.fillRect(MX-MR,MY-MR,2*MR,2*MR);g.fillStyle='#e4e8ee';g.fillRect(MX-MR,MY-MR,414-(MX-MR),2*MR);
+  var cu=0,ho=0;for(i=0;i<NS;i++){if(site[i]==='cu')cu++;if(site[i]==='hole')ho++}
+  for(var c=0;c<3;c++)for(i=0;i<NS;i++){var xx=358+c*22;if(c<2)atom(xx,SY[i],'#9aa8b6');
+    else if(site[i]==='zn')atom(xx,SY[i],'#9aa8b6');else if(site[i]==='cu')atom(xx,SY[i],'#c96a3a');
+    else{g.beginPath();g.arc(xx,SY[i],11,0,7);g.setLineDash([3,3]);g.strokeStyle='#8a97a8';g.stroke();g.setLineDash([])}}
+  var nC=Math.round(9*(1-.6*p)),nZ=Math.round(6*p);while(ci.length<nC)ci.push(box(1,432,528,92,258)[0]);while(ci.length>nC)ci.splice(Math.floor(Math.random()*ci.length),1);
+  while(zi.length>nZ)zi.splice(Math.floor(Math.random()*zi.length),1);
+  for(i=0;i<so.length;i++){roam(so[i],dt);g.beginPath();g.arc(so[i].x,so[i].y,6,0,7);g.fillStyle='rgba(120,135,152,.8)';g.fill()}
+  for(i=0;i<zi.length;i++){roam(zi[i],dt);ion(zi[i],12,'#7f8fa3','Zn','2+')}
+  for(i=0;i<ci.length;i++){roam(ci[i],dt);ion(ci[i],12,'#1d78d6','Cu','2+')}
+  if(inl&&p<1){
+    var cap=2+Math.round(p*6);
+    if(Math.random()<dt*1.8&&cu+ho<cap){var zs=[];for(i=0;i<NS;i++)if(site[i]==='zn')zs.push(i);
+      if(zs.length){var r=zs[Math.floor(Math.random()*zs.length)];site[r]='hole';ox++;lv.push({x:402,y:SY[r],vx:45,vy:rnd(-12,12),life:1.3});fx.push({x:396,y:SY[r],vx:-32,life:1})}}
+    if(Math.random()<dt*1.8&&ho>0&&ci.length){var hs=[];for(i=0;i<NS;i++)if(site[i]==='hole')hs.push(i);var h=hs[Math.floor(Math.random()*hs.length)];ar.push({o:ci.splice(Math.floor(Math.random()*ci.length),1)[0],row:h})}
+  }
+  for(i=lv.length-1;i>=0;i--){var l=lv[i];l.x+=l.vx*dt;l.y+=l.vy*dt;l.life-=dt;ion(l,12,'#7f8fa3','Zn','2+');if(l.life<=0){lv.splice(i,1);if(zi.length<Math.max(1,nZ+1))zi.push({x:l.x,y:l.y,vx:rnd(-18,18),vy:rnd(-18,18)})}}
+  for(i=ar.length-1;i>=0;i--){var a=ar[i],dx=416-a.o.x,dy=SY[a.row]-a.o.y,d=Math.hypot(dx,dy)||1;a.o.x+=dx/d*85*dt;a.o.y+=dy/d*85*dt;ion(a.o,12,'#1d78d6','Cu','2+');
+    if(d<7){ar.splice(i,1);site[a.row]='cu';rd++;fx.push({x:398,y:SY[a.row],vx:30,life:1})}}
+  for(i=fx.length-1;i>=0;i--){var F=fx[i];F.x+=F.vx*dt;F.life-=dt;g.globalAlpha=Math.max(0,F.life);txt('2e⁻',F.x-8,F.y+4,'#c8782a',12);g.globalAlpha=1;if(F.life<=0)fx.splice(i,1)}
+  g.restore();
+  g.strokeStyle='#12304f';g.lineWidth=3.5;g.beginPath();g.arc(MX,MY,MR,0,7);g.stroke();
+  txt('Phóng to bề mặt thanh Zn',MX,MY-MR-8,'#12304f',13,'center');
+  txt('Zn → Zn²⁺ + 2e: '+ox+' lần',MX,MY+MR+16,'#5d6f84',12,'center');
+  txt('Cu²⁺ + 2e → Cu: '+rd+' lần',MX,MY+MR+32,'#a2402a',12,'center');
+  if(!inl&&Math.abs(ro)>3){g.fillStyle='rgba(255,255,255,.85)';g.fillRect(MX-70,MY-MR+22,140,22);txt('Thanh ở ngoài dung dịch',MX,MY-MR+38,'#5d6f84',13,'center')}
+  $('tt').textContent='Thời gian phản ứng (mô phỏng): '+Math.round(p*30)+' phút'+(rt!==0&&p>0?' · thanh đã nhấc ra':'');$('pb').style.width=(p*100)+'%';
+}
+requestAnimationFrame(frame);
+
+/* ---- Đồng hồ 120 giây ---- */
+var TT=120,run=false,iv=null,audio=null,deadline=0;
+function unlockAudio(){try{var A=window.AudioContext||window.webkitAudioContext;if(!A)return;if(!audio)audio=new A();if(audio.state==='suspended'){var r=audio.resume();if(r&&r.catch)r.catch(function(){})}}catch(e){}}
+function show(){var m=Math.floor(TT/60),s=TT%60;$('clock').textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s}
+function beep(){try{var a=audio,n=0;if(!a)return;
+  (function b(){var o=a.createOscillator(),gn=a.createGain();o.frequency.value=880;o.connect(gn);gn.connect(a.destination);gn.gain.value=.2;o.start();o.stop(a.currentTime+.25);if(++n<3)setTimeout(b,450)})()}catch(e){}}
+$('go').onclick=function(){unlockAudio();
+  if(TT<=0){TT=120;$('clock').className=''}
+  if(run){clearInterval(iv);run=false;this.textContent='Tiếp tục';return}
+  run=true;deadline=Date.now()+TT*1000;this.textContent='Tạm dừng';
+  iv=setInterval(function(){TT=Math.max(0,Math.ceil((deadline-Date.now())/1000));show();if(TT<=0){clearInterval(iv);run=false;$('go').textContent='Bắt đầu 120 giây';$('clock').className='end';beep()}},200)};
+$('rs').onclick=function(){clearInterval(iv);run=false;TT=120;show();$('clock').className='';$('go').textContent='Bắt đầu 120 giây'};
+show();
+
+/* ---- Vòng quay 8 nhóm ---- */
+var wc=$('wc'),cx=wc.getContext('2d'),N=8,ang=0,spinning=false;
+var cols=['#12304f','#c8782a','#2f6f9f','#a2402a','#3d7a5a','#7a5a9f','#b8923a','#4a5f78'];
+function draw(){
+  cx.clearRect(0,0,380,380);var R=170,seg=2*Math.PI/N;
+  for(var i=0;i<N;i++){var a0=ang+i*seg-Math.PI/2;
+    cx.beginPath();cx.moveTo(190,200);cx.arc(190,200,R,a0,a0+seg);cx.closePath();cx.fillStyle=cols[i];cx.fill();cx.strokeStyle='#fff';cx.lineWidth=3;cx.stroke();
+    cx.save();cx.translate(190,200);cx.rotate(a0+seg/2);cx.fillStyle='#fff';cx.font='700 22px Calibri,Arial,sans-serif';cx.textAlign='right';cx.fillText('Nhóm '+(i+1),R-16,8);cx.restore()}
+  cx.beginPath();cx.arc(190,200,18,0,7);cx.fillStyle='#fff';cx.fill();
+  cx.beginPath();cx.moveTo(190,22);cx.lineTo(176,0);cx.lineTo(204,0);cx.closePath();cx.fillStyle='#fff';cx.fill();
+}
+draw();
+$('wb').onclick=function(){$('wh').classList.add('on');$('res').textContent=''};
+$('cl').onclick=function(){if(!spinning)$('wh').classList.remove('on')};
+$('spin').onclick=function(){
+  if(spinning)return;spinning=true;$('res').textContent='';
+  var total=(6+Math.random()*3)*2*Math.PI,start=ang,t0=performance.now(),D2=4500;
+  (function f(t){var k=Math.min(1,(t-t0)/D2),e=1-Math.pow(1-k,3);ang=start+total*e;draw();
+    if(k<1)requestAnimationFrame(f);
+    else{spinning=false;var seg=2*Math.PI/N,m=((-ang)%(2*Math.PI)+2*Math.PI)%(2*Math.PI);
+      $('res').textContent='Nhóm '+(Math.floor(m/seg)%N+1)+' phát biểu!'}})(t0);
+};
+
+/* Đưa khung đáp án ra giữa màn hình, có nút đóng và phím Esc */
+(function(){var a=document.getElementById('ans'),st=document.getElementById('stage'),b=document.getElementById('sa');if(!a||!st||!b)return;
+ st.appendChild(a);var x=document.createElement('button');x.id='ansx';x.className='alt';x.textContent='✕ Đóng';x.onclick=function(){b.click()};a.appendChild(x);
+ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&a.classList.contains('on'))b.click()})})();
+
+/* Bấm ra ngoài ô thì định dạng chỉ số trên/dưới ngay */
+document.addEventListener('pointerdown',function(e){var a=document.activeElement;if(e.pointerType!=='touch'&&a&&a.isContentEditable&&!a.contains(e.target)&&!(e.target.isContentEditable))a.blur()},true);
+
+/* E0 → E⁰ (số 0 chỉ số trên); E0pin, E0cathode, E0anode → E⁰ kèm chỉ số dưới */
+function render(raw){var o=render0(String(raw).replace(/E0(?![0-9])/g,'E\u0001'));
+  return o.replace(/\u0001(pin|cathode|anode|catot|anot)/g,'<sup>0</sup><sub>$1</sub>').replace(/\u0001/g,'<sup>0</sup>')}
+
+/* Rê chuột ra khỏi ô sau khi gõ xong (khoảng 0,5 giây) thì chỉ số trên/dưới tự hiện */
+(function(){var last=0;document.addEventListener('keydown',function(){last=Date.now()},true);
+ [].forEach.call(document.querySelectorAll('[contenteditable="true"]'),function(el){var tm=null;
+  el.addEventListener('mouseleave',function(){if(matchMedia('(pointer: coarse)').matches)return;clearTimeout(tm);tm=setTimeout(function f(){if(document.activeElement!==el)return;if(Date.now()-last>600)el.blur();else tm=setTimeout(f,300)},400)});
+  el.addEventListener('mouseenter',function(){clearTimeout(tm)})})})();
+})();
+</script>
+</body>
+</html>
